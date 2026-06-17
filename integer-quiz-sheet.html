@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>정수와 유리수의 연산 도전 퀴즈</title>
+<style>
+  body {
+    font-family: 'Arial', 'Apple SD Gothic Neo', sans-serif;
+    background: linear-gradient(135deg, #eef6ff, #fff7e6);
+    margin: 0;
+    padding: 20px;
+    color: #222;
+  }
+  .container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+  }
+  h1 {
+    text-align: center;
+    color: #2457a6;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .top-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .badge {
+    background: #f1f6ff;
+    border: 1px solid #cfe0ff;
+    color: #2457a6;
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-weight: bold;
+  }
+  .question-card {
+    background: #fbfbfb;
+    border: 2px solid #e4e4e4;
+    border-radius: 18px;
+    padding: 18px;
+    margin: 16px 0;
+  }
+  .question-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+  }
+  button.choice {
+    border: 2px solid #d7d7d7;
+    background: white;
+    border-radius: 14px;
+    padding: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  button.choice:hover {
+    background: #eef6ff;
+    transform: translateY(-1px);
+  }
+  button.choice.selected {
+    border-color: #2457a6;
+    background: #e7f0ff;
+    font-weight: bold;
+  }
+  button.choice.correct {
+    border-color: #23a455;
+    background: #e6f8ed;
+  }
+  button.choice.wrong {
+    border-color: #e04b4b;
+    background: #fff0f0;
+  }
+  .feedback {
+    margin-top: 10px;
+    font-weight: bold;
+  }
+  .correct-text { color: #16813f; }
+  .wrong-text { color: #c73535; }
+  .control-box {
+    text-align: center;
+    margin: 24px 0;
+  }
+  .main-btn {
+    background: #2457a6;
+    color: white;
+    border: none;
+    padding: 14px 22px;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 6px;
+  }
+  .main-btn:hover { background: #183f7c; }
+  .reset-btn { background: #f08a24; }
+  .reset-btn:hover { background: #c96c13; }
+  #result {
+    display: none;
+    background: #fff8db;
+    border: 2px solid #f3d56b;
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 20px;
+    text-align: center;
+  }
+  .wrong-list {
+    text-align: left;
+    max-width: 700px;
+    margin: 15px auto 0;
+    background: white;
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .small {
+    font-size: 0.9rem;
+    color: #666;
+  }
+
+  .student-box{
+    background:#fff7e6;
+    border:2px solid #ffd080;
+    border-radius:18px;
+    padding:16px;
+    margin:16px 0;
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+  }
+  .student-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    max-width:720px;
+    margin:10px auto 0;
+  }
+  .student-grid label{font-weight:bold;font-size:.95rem;text-align:left;}
+  .student-grid input{
+    width:100%; box-sizing:border-box; padding:10px;
+    border:1px solid #bbb; border-radius:10px; font-size:1rem;
+  }
+  .save-status{font-size:.92rem;color:#666;margin-top:8px;min-height:22px;}
+  @media(max-width:640px){.student-grid{grid-template-columns:repeat(2,1fr);}}
+
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>정수와 유리수의 연산 도전 퀴즈</h1>
+  
+  <div class="student-box">
+    <b>👤 학생 정보 입력</b>
+    <div class="student-grid">
+      <label>학년<input id="gradeInput" placeholder="예: 1"></label>
+      <label>반<input id="classInput" placeholder="예: 3"></label>
+      <label>번호<input id="numberInput" placeholder="예: 12"></label>
+      <label>이름<input id="nameInput" placeholder="예: 김철수"></label>
+    </div>
+    <div class="save-status" id="saveStatus">채점하면 구글시트에 기록됩니다.</div>
+  </div>
+
+  <div class="subtitle">100문항 중 무작위 15문항이 출제됩니다.</div>
+
+  <div class="top-box">
+    <div class="badge">총 문제: 15개</div>
+    <div class="badge" id="answeredBadge">푼 문제: 0개</div>
+    <div class="badge" id="scoreBadge">현재 점수: 0점</div>
+  </div>
+
+  <div class="control-box">
+    <button class="main-btn reset-btn" onclick="startQuiz()">새 문제로 다시 도전</button>
+    <button class="main-btn" onclick="gradeQuiz()">채점하기</button>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="control-box">
+    <button class="main-btn" onclick="gradeQuiz()">채점하기</button>
+    <button class="main-btn reset-btn" onclick="startQuiz()">새 문제로 다시 도전</button>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxbzIj38UneqR86o6ronOS6hs9pZQLCFa7q6HpYkuFy4ES5ZuBpvhOBaHAWakcf5-occw/exec";
+let recordSent = false;
+
+function getStudentInfo() {
+  return {
+    grade: document.getElementById('gradeInput')?.value.trim() || '',
+    className: document.getElementById('classInput')?.value.trim() || '',
+    number: document.getElementById('numberInput')?.value.trim() || '',
+    name: document.getElementById('nameInput')?.value.trim() || ''
+  };
+}
+
+function validateStudentInfo() {
+  const s = getStudentInfo();
+  if(!s.grade || !s.className || !s.number || !s.name) {
+    alert('학년, 반, 번호, 이름을 먼저 입력해 주세요.');
+    return false;
+  }
+  return true;
+}
+
+function sendToGoogleSheet(payload) {
+  const status = document.getElementById('saveStatus');
+  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PASTE_YOUR')) {
+    if(status) status.textContent = '아직 Apps Script 주소가 연결되지 않았습니다.';
+    return;
+  }
+  if(status) status.textContent = '구글시트로 기록을 보내는 중입니다...';
+  try {
+    fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    if(status) status.textContent = '기록 전송 완료! 구글시트를 확인해 주세요.';
+  } catch(e) {
+    if(status) status.textContent = '기록 전송 중 오류가 발생했습니다.';
+  }
+}
+
+const questionBank = [
+  {q:"(-3)+5", a:"2"}, {q:"(-7)+2", a:"-5"}, {q:"8+(-12)", a:"-4"}, {q:"(-9)+(-4)", a:"-13"}, {q:"15+(-8)", a:"7"},
+  {q:"(-20)+13", a:"-7"}, {q:"(-14)+6", a:"-8"}, {q:"17+(-25)", a:"-8"}, {q:"(-11)+(-7)", a:"-18"}, {q:"22+(-15)", a:"7"},
+  {q:"(-18)+9", a:"-9"}, {q:"(-6)+14", a:"8"}, {q:"(-23)+17", a:"-6"}, {q:"(-12)+(-13)", a:"-25"}, {q:"30+(-18)", a:"12"},
+  {q:"(-25)+11", a:"-14"}, {q:"(-17)+19", a:"2"}, {q:"(-8)+(-15)", a:"-23"}, {q:"12+(-21)", a:"-9"}, {q:"(-28)+14", a:"-14"},
+  {q:"(-19)+(-6)", a:"-25"}, {q:"35+(-22)", a:"13"}, {q:"(-16)+7", a:"-9"}, {q:"(-24)+(-9)", a:"-33"}, {q:"18+(-27)", a:"-9"},
+
+  {q:"7-(-3)", a:"10"}, {q:"-8-5", a:"-13"}, {q:"-12-(-4)", a:"-8"}, {q:"15-18", a:"-3"}, {q:"-9-(-7)", a:"-2"},
+  {q:"20-(-11)", a:"31"}, {q:"-14-6", a:"-20"}, {q:"-25-(-10)", a:"-15"}, {q:"13-21", a:"-8"}, {q:"-18-(-8)", a:"-10"},
+  {q:"27-(-13)", a:"40"}, {q:"-30-9", a:"-39"}, {q:"-17-(-15)", a:"-2"}, {q:"24-31", a:"-7"}, {q:"-22-(-6)", a:"-16"},
+  {q:"16-(-19)", a:"35"}, {q:"-11-14", a:"-25"}, {q:"-28-(-12)", a:"-16"}, {q:"19-25", a:"-6"}, {q:"-35-(-18)", a:"-17"},
+  {q:"14-(-8)", a:"22"}, {q:"-16-7", a:"-23"}, {q:"-21-(-9)", a:"-12"}, {q:"32-37", a:"-5"}, {q:"-27-(-14)", a:"-13"},
+
+  {q:"(-4)×3", a:"-12"}, {q:"(-6)×(-5)", a:"30"}, {q:"8×(-7)", a:"-56"}, {q:"(-9)×(-4)", a:"36"}, {q:"(-24)÷6", a:"-4"},
+  {q:"42÷(-7)", a:"-6"}, {q:"(-56)÷(-8)", a:"7"}, {q:"(-3)×12", a:"-36"}, {q:"15×(-4)", a:"-60"}, {q:"(-18)÷(-3)", a:"6"},
+  {q:"(-7)×(-9)", a:"63"}, {q:"48÷(-6)", a:"-8"}, {q:"(-36)÷9", a:"-4"}, {q:"(-11)×5", a:"-55"}, {q:"(-40)÷(-5)", a:"8"},
+  {q:"14×(-8)", a:"-112"}, {q:"(-63)÷7", a:"-9"}, {q:"(-12)×(-6)", a:"72"}, {q:"72÷(-9)", a:"-8"}, {q:"(-81)÷(-9)", a:"9"},
+  {q:"(-13)×4", a:"-52"}, {q:"90÷(-10)", a:"-9"}, {q:"(-15)×(-3)", a:"45"}, {q:"(-96)÷12", a:"-8"}, {q:"(-25)÷(-5)", a:"5"},
+
+  {q:"1/2 + 1/3", a:"5/6"}, {q:"3/4 - 1/2", a:"1/4"}, {q:"(-2/5)+1/5", a:"-1/5"}, {q:"2/3+(-1/6)", a:"1/2"}, {q:"(-3/4)-1/8", a:"-7/8"},
+  {q:"2/5×3/4", a:"3/10"}, {q:"(-1/2)×6", a:"-3"}, {q:"3/7÷1/7", a:"3"}, {q:"(-4/9)÷2", a:"-2/9"}, {q:"(-2/3)×(-3/5)", a:"2/5"},
+  {q:"5/6-1/3", a:"1/2"}, {q:"(-7/8)+3/8", a:"-1/2"}, {q:"4/5÷2", a:"2/5"}, {q:"(-3/4)×8", a:"-6"}, {q:"1/2+3/8", a:"7/8"},
+  {q:"(-5/6)+1/2", a:"-1/3"}, {q:"7/9-2/9", a:"5/9"}, {q:"(-2/3)÷(-4/3)", a:"1/2"}, {q:"3/5×10", a:"6"}, {q:"(-7/10)+1/5", a:"-1/2"},
+  {q:"5/12+1/4", a:"2/3"}, {q:"(-11/12)+1/3", a:"-7/12"}, {q:"3/8÷3", a:"1/8"}, {q:"(-5/7)×14", a:"-10"}, {q:"7/8-1/4", a:"5/8"}
+];
+
+let quizQuestions = [];
+let userAnswers = {};
+let graded = false;
+
+function shuffle(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function parseFraction(str) {
+  str = String(str).trim();
+  if (str.includes('/')) {
+    const [n, d] = str.split('/').map(Number);
+    return n / d;
+  }
+  return Number(str);
+}
+
+function makeDistractors(answer) {
+  const choices = new Set();
+  choices.add(answer);
+  const value = parseFraction(answer);
+
+  const commonWrong = [];
+  if (!answer.includes('/')) {
+    const n = Number(answer);
+    commonWrong.push(String(-n), String(n+1), String(n-1), String(n+2), String(n-2));
+  } else {
+    const sign = answer.startsWith('-') ? '-' : '';
+    const clean = answer.replace('-', '');
+    const [num, den] = clean.split('/').map(Number);
+    commonWrong.push(`${sign}${den}/${num}`);
+    commonWrong.push(`${num}/${den}`);
+    commonWrong.push(`-${num}/${den}`);
+    commonWrong.push(`${num+1}/${den}`);
+    commonWrong.push(`${num}/${den+1}`);
+  }
+
+  for (const c of shuffle(commonWrong)) {
+    if (c !== answer && c !== "NaN/NaN" && !choices.has(c)) choices.add(c);
+    if (choices.size >= 4) break;
+  }
+
+  while (choices.size < 4) {
+    const random = Math.floor(Math.random() * 31) - 15;
+    choices.add(String(random));
+  }
+  return shuffle([...choices]);
+}
+
+function startQuiz() {
+  recordSent = false;
+  quizQuestions = shuffle(questionBank).slice(0, 15).map((item, idx) => ({...item, no: idx + 1, choices: makeDistractors(item.a)}));
+  userAnswers = {};
+  graded = false;
+  document.getElementById('result').style.display = 'none';
+  renderQuiz();
+  updateBadges();
+}
+
+function renderQuiz() {
+  const quiz = document.getElementById('quiz');
+  quiz.innerHTML = '';
+  quizQuestions.forEach((item, index) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.innerHTML = `
+      <div class="question-title">${index + 1}. 다음을 계산하시오: <span style="color:#2457a6">${item.q}</span></div>
+      <div class="choices" id="choices-${index}"></div>
+      <div class="feedback" id="feedback-${index}"></div>
+    `;
+    quiz.appendChild(card);
+
+    const choicesBox = document.getElementById(`choices-${index}`);
+    item.choices.forEach(choice => {
+      const btn = document.createElement('button');
+      btn.className = 'choice';
+      btn.textContent = choice;
+      btn.onclick = () => selectAnswer(index, choice);
+      choicesBox.appendChild(btn);
+    });
+  });
+}
+
+function selectAnswer(index, choice) {
+  if (graded) return;
+  userAnswers[index] = choice;
+  const buttons = document.querySelectorAll(`#choices-${index} .choice`);
+  buttons.forEach(btn => {
+    btn.classList.remove('selected');
+    if (btn.textContent === choice) btn.classList.add('selected');
+  });
+  updateBadges();
+}
+
+function updateBadges() {
+  const answered = Object.keys(userAnswers).length;
+  let currentScore = 0;
+  quizQuestions.forEach((q, idx) => {
+    if (userAnswers[idx] === q.a) currentScore++;
+  });
+  document.getElementById('answeredBadge').textContent = `푼 문제: ${answered}개`;
+  document.getElementById('scoreBadge').textContent = `현재 점수: ${currentScore}점`;
+}
+
+function gradeQuiz() {
+  if(!validateStudentInfo()) return;
+  graded = true;
+  let score = 0;
+  let wrongs = [];
+
+  quizQuestions.forEach((item, index) => {
+    const selected = userAnswers[index];
+    const buttons = document.querySelectorAll(`#choices-${index} .choice`);
+    buttons.forEach(btn => {
+      btn.classList.remove('selected');
+      if (btn.textContent === item.a) btn.classList.add('correct');
+      if (selected && btn.textContent === selected && selected !== item.a) btn.classList.add('wrong');
+    });
+
+    const feedback = document.getElementById(`feedback-${index}`);
+    if (selected === item.a) {
+      score++;
+      feedback.innerHTML = `<span class="correct-text">정답입니다!</span>`;
+    } else {
+      feedback.innerHTML = `<span class="wrong-text">아쉬워요. 정답은 ${item.a} 입니다.</span>`;
+      wrongs.push({no: index + 1, q: item.q, selected: selected || '미응답', answer: item.a});
+    }
+  });
+
+  updateBadges();
+  const result = document.getElementById('result');
+  const percent = Math.round(score / quizQuestions.length * 100);
+  let message = '';
+  if (score === 15) message = '완벽해요! 정수와 유리수 연산 고수입니다.';
+  else if (score >= 12) message = '아주 잘했어요! 실수한 문제만 다시 확인해요.';
+  else if (score >= 8) message = '좋아요! 부호와 분수 계산을 조금 더 연습해요.';
+  else message = '괜찮아요. 천천히 부호 규칙부터 다시 연습해 봅시다.';
+
+  let wrongHtml = '';
+  if (wrongs.length > 0) {
+    wrongHtml = `<div class="wrong-list"><b>오답 확인</b><br>` + wrongs.map(w =>
+      `${w.no}번: ${w.q} / 내 답: ${w.selected} / 정답: ${w.answer}`
+    ).join('<br>') + `</div>`;
+  }
+
+  result.innerHTML = `
+    <h2>채점 결과</h2>
+    <p style="font-size:1.4rem"><b>${score} / 15점</b> (${percent}%)</p>
+    <p>${message}</p>
+    ${wrongHtml}
+    <p class="small">새 문제로 다시 도전하면 100문항 중 다른 15문항이 무작위로 나옵니다.</p>
+  `;
+  result.style.display = 'block';
+  result.scrollIntoView({behavior:'smooth'});
+  if(!recordSent) {
+    const detail = quizQuestions.map((item, index) => ({
+      no:index+1,
+      q:item.q,
+      selected:userAnswers[index] || '미응답',
+      answer:item.a,
+      correct:userAnswers[index] === item.a
+    }));
+    sendToGoogleSheet({
+      type:'quiz_result',
+      quizName:'정수와 유리수 연산 퀴즈',
+      ...getStudentInfo(),
+      score:score,
+      total:quizQuestions.length,
+      percent:percent,
+      wrongCount:wrongs.length,
+      detail:JSON.stringify(detail),
+      pageUrl:location.href,
+      userAgent:navigator.userAgent
+    });
+    recordSent = true;
+  }
+
+}
+
+startQuiz();
+</script>
+</body>
+</html>
